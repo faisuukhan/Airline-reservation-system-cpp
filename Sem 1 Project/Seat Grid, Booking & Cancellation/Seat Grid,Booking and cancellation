@@ -1,0 +1,189 @@
+int findFlightIndexByNo(const Flight flights[], int flightCount, const string &flightNo) {
+    for (int i = 0; i < flightCount; i++) {
+        if (flights[i].flightNo == flightNo) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+int findBookingIndexById(const Booking bookings[], int bookingCount, int bookingId) {
+    for (int i = 0; i < bookingCount; i++) {
+        if (bookings[i].bookingId == bookingId) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+int countBookedSeatsOnFlight(const Flight &flight) {
+    int booked = 0;
+    for (int r = 0; r < ROWS; r++) {
+        for (int c = 0; c < COLS; c++) {
+            if (flight.seats[r][c] == 1) {
+                booked++;
+            }
+        }
+    }
+    return booked;
+}
+
+int countAvailableSeatsOnFlight(const Flight &flight) {
+    return TOTAL_SEATS_PER_FLIGHT - countBookedSeatsOnFlight(flight);
+}
+
+bool isSeatAvailable(const Flight &flight, int row, int col) {
+    if (row < 0 || row >= ROWS || col < 0 || col >= COLS) {
+        return false;
+    }
+    return flight.seats[row][col] == 0;
+}
+
+int generateNextBookingId(const Booking bookings[], int bookingCount) {
+    int maxId = 1000;
+    for (int i = 0; i < bookingCount; i++) {
+        if (bookings[i].bookingId > maxId) {
+            maxId = bookings[i].bookingId;
+        }
+    }
+    return maxId + 1;
+}
+
+void printSeatGrid(const Flight &flight) {
+    cout << "\n--- Seat Grid for Flight " << flight.flightNo
+         << " (" << flight.origin << " -> " << flight.destination << ") ---\n";
+    cout << "Legend: [0] = Available   |   [1] = Booked\n\n";
+    cout << "         ";
+    for (int c = 0; c < COLS; c++) {
+        cout << "Col " << (c + 1) << "(" << seatColToLetter(c) << ")   ";
+    }
+    cout << "\n";
+
+    for (int r = 0; r < ROWS; r++) {
+        cout << "Row " << (r + 1) << ":   ";
+        for (int c = 0; c < COLS; c++) {
+            cout << "   [" << flight.seats[r][c] << "]      ";
+        }
+        cout << "\n";
+    }
+    cout << "\nAvailable Seats: " << countAvailableSeatsOnFlight(flight)
+         << " / " << TOTAL_SEATS_PER_FLIGHT << "\n";
+}
+
+void bookPassengerSeat(Flight flights[], int flightCount,
+                       Booking bookings[], int &bookingCount) {
+    if (bookingCount >= MAX_BOOKINGS) {
+        cout << "Error: Maximum booking capacity (" << MAX_BOOKINGS << ") reached.\n";
+        return;
+    }
+
+    cout << "\n--- Book a Flight Seat ---\n";
+    string flightNo = readNonEmptyToken("Enter Flight Number (e.g., PK301): ");
+    int fIdx = findFlightIndexByNo(flights, flightCount, flightNo);
+
+    if (fIdx == -1) {
+        cout << "Flight '" << flightNo << "' not found.\n";
+        return;
+    }
+
+    if (countAvailableSeatsOnFlight(flights[fIdx]) == 0) {
+        cout << "Sorry, flight " << flights[fIdx].flightNo << " is completely full.\n";
+        return;
+    }
+
+    printSeatGrid(flights[fIdx]);
+
+    int rowInput = readIntInRange("Select Row (1 to " + to_string(ROWS) + "): ", 1, ROWS);
+    int colInput = readIntInRange("Select Column (1 to " + to_string(COLS) + "): ", 1, COLS);
+
+    int r = rowInput - 1;
+    int c = colInput - 1;
+
+    if (!isSeatAvailable(flights[fIdx], r, c)) {
+        cout << "Seat " << formatSeatCode(r, c) << " is already booked. Choose another seat.\n";
+        return;
+    }
+
+    string passengerName = readNonEmptyToken("Enter Passenger Name (use '_' for spaces): ");
+    string idDoc = readNonEmptyToken("Enter CNIC or Passport No: ");
+    string phone = readNonEmptyToken("Enter Contact Number: ");
+
+    flights[fIdx].seats[r][c] = 1;
+
+    Booking newBooking;
+    newBooking.bookingId = generateNextBookingId(bookings, bookingCount);
+    newBooking.flightNo = flights[fIdx].flightNo;
+    newBooking.passengerName = passengerName;
+    newBooking.cnicOrPassport = idDoc;
+    newBooking.contactPhone = phone;
+    newBooking.row = r;
+    newBooking.col = c;
+    newBooking.farePaid = flights[fIdx].fare;
+    newBooking.active = 1;
+
+    bookings[bookingCount] = newBooking;
+    bookingCount++;
+
+    persistAllSystemState(flights, flightCount, bookings, bookingCount);
+    appendAuditLog("BOOK_SEAT", "ID=" + to_string(newBooking.bookingId) +
+                   " Flight=" + newBooking.flightNo +
+                   " Seat=" + formatSeatCode(r, c) +
+                   " Passenger=" + passengerName);
+
+    cout << "\nBooking confirmed!\n";
+    cout << "Booking ID : " << newBooking.bookingId << "\n";
+    cout << "Passenger  : " << newBooking.passengerName << "\n";
+    cout << "Flight     : " << newBooking.flightNo << "\n";
+    cout << "Seat       : Row " << rowInput << ", Col " << colInput
+         << " (" << formatSeatCode(r, c) << ")\n";
+    cout << "Fare Paid  : Rs. " << newBooking.farePaid << "\n";
+}
+
+void cancelPassengerBooking(Flight flights[], int flightCount,
+                            Booking bookings[], int bookingCount) {
+    cout << "\n--- Cancel a Booking ---\n";
+    if (bookingCount == 0) {
+        cout << "No bookings exist in the system yet.\n";
+        return;
+    }
+
+    int targetId = readIntInRange("Enter Booking ID to cancel: ", 1001, 999999);
+    int bIdx = findBookingIndexById(bookings, bookingCount, targetId);
+
+    if (bIdx == -1) {
+        cout << "Booking ID " << targetId << " was not found.\n";
+        return;
+    }
+
+    if (bookings[bIdx].active == 0) {
+        cout << "Booking ID " << targetId << " is already cancelled.\n";
+        return;
+    }
+
+    cout << "Found Booking -> Passenger: " << bookings[bIdx].passengerName
+         << " | Flight: " << bookings[bIdx].flightNo
+         << " | Seat: " << formatSeatCode(bookings[bIdx].row, bookings[bIdx].col) << "\n";
+
+    int confirm = readIntInRange("Confirm cancellation? (1 = Yes, 0 = No): ", 0, 1);
+    if (confirm == 0) {
+        cout << "Cancellation aborted.\n";
+        return;
+    }
+
+    bookings[bIdx].active = 0;
+    int fIdx = findFlightIndexByNo(flights, flightCount, bookings[bIdx].flightNo);
+    if (fIdx != -1) {
+        int r = bookings[bIdx].row;
+        int c = bookings[bIdx].col;
+        if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
+            flights[fIdx].seats[r][c] = 0;
+        }
+    }
+
+    persistAllSystemState(flights, flightCount, bookings, bookingCount);
+    appendAuditLog("CANCEL_BOOKING", "ID=" + to_string(bookings[bIdx].bookingId) +
+                   " Flight=" + bookings[bIdx].flightNo +
+                   " Seat=" + formatSeatCode(bookings[bIdx].row, bookings[bIdx].col));
+
+    cout << "Booking ID " << targetId << " cancelled and seat released.\n";
+}
