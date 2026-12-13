@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -339,6 +338,20 @@ int findFlightByNumber(Flight flights[], int flightCount, string number) {
     }
 
     return -1;
+}
+
+int countOccupiedSeats(Flight flight) {
+    int occupied = 0;
+
+    for (int r = 0; r < ROWS; r++) {
+        for (int c = 0; c < COLS; c++) {
+            if (flight.seats[r][c] == 1) {
+                occupied++;
+            }
+        }
+    }
+
+    return occupied;
 }
 
 int countAvailableSeats(Flight flight) {
@@ -972,3 +985,4 @@ int main() {
 
     return 0;
 }
+```[cite: 17]
