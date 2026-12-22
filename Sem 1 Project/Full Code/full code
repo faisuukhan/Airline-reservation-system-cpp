@@ -1,3 +1,4 @@
+// ===== MEMBER 1 (Muhammad Faisal): data structures + file handling =====
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -264,6 +265,7 @@ bool loadBookingsFromFile(Booking bookings[], int &bookingCount) {
     return true;
 }
 
+// ===== MEMBER 2 (Manahil Sareen Fatima): seat logic, search, booking, cancellation =====
 string formatSeatCode(int row, int col) {
     if (row < 0 || row >= ROWS || col < 0 || col >= COLS) {
         return "INVALID";
@@ -506,6 +508,7 @@ void cancelBooking(
     cout << "\nTicket cancelled successfully.\n";
 }
 
+// ===== MEMBER 3 (Ahad Ali): UI, validation, display, reports, menus, main() =====
 void printBannerLine(char ch, int count) {
     for (int i = 0; i < count; i++) {
         cout << ch;
