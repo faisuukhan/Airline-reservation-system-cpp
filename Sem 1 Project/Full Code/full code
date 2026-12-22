@@ -1,8 +1,3 @@
-// ============================================================
-// MEMBER 1 (Faisal): Data structures + file handling
-// ============================================================
-
-// ---- Member 1: headers, constants and structures ----
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -20,7 +15,6 @@ const int TOTAL_SEATS = 20;
 const string FLIGHTS_FILE = "flights_data.txt";
 const string BOOKINGS_FILE = "bookings_data.txt";
 
-// [Member 1] Flight structure
 struct Flight {
     string flightNo;
     string origin;
@@ -32,7 +26,6 @@ struct Flight {
     int seats[ROWS][COLS];
 };
 
-// [Member 1] Booking structure
 struct Booking {
     int bookingId;
     string flightNo;
@@ -45,99 +38,13 @@ struct Booking {
     int active;
 };
 
-// ============================================================
-// MEMBER 3 (Ahad): UI, validation, display, reports, menus, main()
-// ============================================================
+void printBannerLine(char ch = '=', int count = 72);
+int readIntInRange(string prompt, int minVal, int maxVal);
+string readNonEmptyToken(string prompt);
+int countAvailableSeats(Flight flight);
+void displayFlightDetails(Flight flight);
+void displayAllFlights(Flight flights[], int flightCount);
 
-// [Member 3] printBannerLine()
-void printBannerLine(char ch = '=', int count = 72) {
-    for (int i = 0; i < count; i++) {
-        cout << ch;
-    }
-    cout << endl;
-}
-
-// [Member 3] printSystemHeader()
-void printSystemHeader() {
-    printBannerLine();
-    cout << "AIRLINE RESERVATION AND MANAGEMENT SYSTEM\n";
-    cout << "AIR UNIVERSITY\n";
-    cout << "DEPARTMENT OF CREATIVE TECHNOLOGIES\n";
-    cout << "PF LAB SEMESTER PROJECT\n";
-    printBannerLine();
-}
-
-// [Member 3] pauseScreen()
-void pauseScreen() {
-    cout << "\nPress Enter to continue...";
-    cin.get();
-}
-
-// [Member 3] clearScreen()
-void clearScreen() {
-    system("cls");
-}
-
-// [Member 3] readIntInRange()
-int readIntInRange(string prompt, int minVal, int maxVal) {
-    int number;
-
-    while (true) {
-        cout << prompt;
-
-        if (cin >> number) {
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-            if (number >= minVal && number <= maxVal) {
-                return number;
-            }
-        }
-        else {
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        }
-
-        cout << "Invalid input! Try again.\n";
-    }
-}
-
-// [Member 3] readNonEmptyToken()
-string readNonEmptyToken(string prompt) {
-    string value;
-
-    while (true) {
-        cout << prompt;
-        getline(cin, value);
-
-        if (value != "") {
-            return value;
-        }
-
-        cout << "Input cannot be empty!\n";
-    }
-}
-
-// ============================================================
-// MEMBER 2 (Manahil): Seat logic, search, booking, cancellation
-// ============================================================
-
-// [Member 2] formatSeatCode()
-string formatSeatCode(int row, int col) {
-    if (row < 0 || row >= ROWS || col < 0 || col >= COLS) {
-        return "INVALID";
-    }
-
-    string seat = to_string(row + 1);
-    seat += char('A' + col);
-
-    return seat;
-}
-
-// ============================================================
-// MEMBER 1 (Faisal): Data structures + file handling
-// ============================================================
-
-// [Member 1] initializeSeats()
 void initializeSeats(Flight &flight) {
     for (int i = 0; i < ROWS; i++) {
         for (int j = 0; j < COLS; j++) {
@@ -146,7 +53,6 @@ void initializeSeats(Flight &flight) {
     }
 }
 
-// [Member 1] loadDefaultFlights()
 void loadDefaultFlights(Flight flights[], int &flightCount) {
     flightCount = 5;
 
@@ -196,7 +102,6 @@ void loadDefaultFlights(Flight flights[], int &flightCount) {
     initializeSeats(flights[4]);
 }
 
-// [Member 1] saveFlightsToFile()
 bool saveFlightsToFile(Flight flights[], int flightCount) {
     ofstream file(FLIGHTS_FILE.c_str());
 
@@ -229,7 +134,6 @@ bool saveFlightsToFile(Flight flights[], int flightCount) {
     return true;
 }
 
-// [Member 1] loadFlightsFromFile()
 bool loadFlightsFromFile(Flight flights[], int &flightCount) {
     ifstream file(FLIGHTS_FILE.c_str());
 
@@ -281,7 +185,6 @@ bool loadFlightsFromFile(Flight flights[], int &flightCount) {
     return true;
 }
 
-// [Member 1] saveBookingsToFile()
 bool saveBookingsToFile(Booking bookings[], int bookingCount) {
     ofstream file(BOOKINGS_FILE.c_str());
 
@@ -309,7 +212,6 @@ bool saveBookingsToFile(Booking bookings[], int bookingCount) {
     return true;
 }
 
-// [Member 1] loadBookingsFromFile()
 bool loadBookingsFromFile(Booking bookings[], int &bookingCount) {
     ifstream file(BOOKINGS_FILE.c_str());
 
@@ -362,11 +264,17 @@ bool loadBookingsFromFile(Booking bookings[], int &bookingCount) {
     return true;
 }
 
-// ============================================================
-// MEMBER 2 (Manahil): Seat logic, search, booking, cancellation
-// ============================================================
+string formatSeatCode(int row, int col) {
+    if (row < 0 || row >= ROWS || col < 0 || col >= COLS) {
+        return "INVALID";
+    }
 
-// [Member 2] findFlightByNumber()
+    string seat = to_string(row + 1);
+    seat += char('A' + col);
+
+    return seat;
+}
+
 int findFlightByNumber(Flight flights[], int flightCount, string number) {
     for (int i = 0; i < flightCount; i++) {
         if (flights[i].flightNo == number) {
@@ -377,102 +285,6 @@ int findFlightByNumber(Flight flights[], int flightCount, string number) {
     return -1;
 }
 
-// ============================================================
-// MEMBER 3 (Ahad): UI, validation, display, reports, menus, main()
-// ============================================================
-
-// [Member 3] countOccupiedSeats()
-int countOccupiedSeats(Flight flight) {
-    int occupied = 0;
-
-    for (int r = 0; r < ROWS; r++) {
-        for (int c = 0; c < COLS; c++) {
-            if (flight.seats[r][c] == 1) {
-                occupied++;
-            }
-        }
-    }
-
-    return occupied;
-}
-
-// [Member 3] countAvailableSeats()
-int countAvailableSeats(Flight flight) {
-    int available = 0;
-
-    for (int r = 0; r < ROWS; r++) {
-        for (int c = 0; c < COLS; c++) {
-            if (flight.seats[r][c] == 0) {
-                available++;
-            }
-        }
-    }
-
-    return available;
-}
-
-// [Member 3] displayFlightDetails()
-void displayFlightDetails(Flight flight) {
-    printBannerLine('-', 50);
-
-    cout << "FLIGHT DETAILS\n";
-
-    printBannerLine('-', 50);
-
-    cout << "Flight Number: " << flight.flightNo << endl;
-    cout << "Origin: " << flight.origin << endl;
-    cout << "Destination: " << flight.destination << endl;
-    cout << "Departure: " << flight.departureTime << endl;
-    cout << "Arrival: " << flight.arrivalTime << endl;
-    cout << "Aircraft: " << flight.aircraftType << endl;
-    cout << "Ticket Fare: Rs. " << flight.fare << endl;
-    cout << "Available Seats: ";
-    cout << countAvailableSeats(flight) << endl;
-
-    printBannerLine('-', 50);
-}
-
-// [Member 3] displayAllFlights()
-void displayAllFlights(Flight flights[], int flightCount) {
-    if (flightCount == 0) {
-        cout << "No flights available.\n";
-        return;
-    }
-
-    printBannerLine('=', 100);
-
-    cout << left
-         << setw(12) << "Flight"
-         << setw(16) << "Origin"
-         << setw(16) << "Destination"
-         << setw(12) << "Departure"
-         << setw(12) << "Arrival"
-         << setw(12) << "Fare"
-         << setw(10) << "Seats"
-         << endl;
-
-    printBannerLine('-', 100);
-
-    for (int i = 0; i < flightCount; i++) {
-        cout << left
-             << setw(12) << flights[i].flightNo
-             << setw(16) << flights[i].origin
-             << setw(16) << flights[i].destination
-             << setw(12) << flights[i].departureTime
-             << setw(12) << flights[i].arrivalTime
-             << setw(12) << flights[i].fare
-             << setw(10) << countAvailableSeats(flights[i])
-             << endl;
-    }
-
-    printBannerLine('=', 100);
-}
-
-// ============================================================
-// MEMBER 2 (Manahil): Seat logic, search, booking, cancellation
-// ============================================================
-
-// [Member 2] displaySeatMap()
 void displaySeatMap(Flight flights[], int flightIndex) {
     cout << "\nSEAT ARRANGEMENT\n";
 
@@ -501,7 +313,6 @@ void displaySeatMap(Flight flights[], int flightIndex) {
     cout << "Seat number = Available Seat\n";
 }
 
-// [Member 2] searchFlights()
 void searchFlights(Flight flights[], int flightCount) {
     string from;
     string to;
@@ -527,7 +338,6 @@ void searchFlights(Flight flights[], int flightCount) {
     }
 }
 
-// [Member 2] bookTicket()
 void bookTicket(
     Flight flights[],
     int flightCount,
@@ -631,7 +441,6 @@ void bookTicket(
     printBannerLine('=');
 }
 
-// [Member 2] cancelBooking()
 void cancelBooking(
     Flight flights[],
     int flightCount,
@@ -697,11 +506,151 @@ void cancelBooking(
     cout << "\nTicket cancelled successfully.\n";
 }
 
-// ============================================================
-// MEMBER 3 (Ahad): UI, validation, display, reports, menus, main()
-// ============================================================
+void printBannerLine(char ch, int count) {
+    for (int i = 0; i < count; i++) {
+        cout << ch;
+    }
+    cout << endl;
+}
 
-// [Member 3] displayAllBookings()
+void printSystemHeader() {
+    printBannerLine();
+    cout << "AIRLINE RESERVATION AND MANAGEMENT SYSTEM\n";
+    cout << "AIR UNIVERSITY\n";
+    cout << "DEPARTMENT OF CREATIVE TECHNOLOGIES\n";
+    cout << "PF LAB SEMESTER PROJECT\n";
+    printBannerLine();
+}
+
+void pauseScreen() {
+    cout << "\nPress Enter to continue...";
+    cin.get();
+}
+
+void clearScreen() {
+    system("cls");
+}
+
+int readIntInRange(string prompt, int minVal, int maxVal) {
+    int number;
+
+    while (true) {
+        cout << prompt;
+
+        if (cin >> number) {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            if (number >= minVal && number <= maxVal) {
+                return number;
+            }
+        }
+        else {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        }
+
+        cout << "Invalid input! Try again.\n";
+    }
+}
+
+string readNonEmptyToken(string prompt) {
+    string value;
+
+    while (true) {
+        cout << prompt;
+        getline(cin, value);
+
+        if (value != "") {
+            return value;
+        }
+
+        cout << "Input cannot be empty!\n";
+    }
+}
+
+int countOccupiedSeats(Flight flight) {
+    int occupied = 0;
+
+    for (int r = 0; r < ROWS; r++) {
+        for (int c = 0; c < COLS; c++) {
+            if (flight.seats[r][c] == 1) {
+                occupied++;
+            }
+        }
+    }
+
+    return occupied;
+}
+
+int countAvailableSeats(Flight flight) {
+    int available = 0;
+
+    for (int r = 0; r < ROWS; r++) {
+        for (int c = 0; c < COLS; c++) {
+            if (flight.seats[r][c] == 0) {
+                available++;
+            }
+        }
+    }
+
+    return available;
+}
+
+void displayFlightDetails(Flight flight) {
+    printBannerLine('-', 50);
+
+    cout << "FLIGHT DETAILS\n";
+
+    printBannerLine('-', 50);
+
+    cout << "Flight Number: " << flight.flightNo << endl;
+    cout << "Origin: " << flight.origin << endl;
+    cout << "Destination: " << flight.destination << endl;
+    cout << "Departure: " << flight.departureTime << endl;
+    cout << "Arrival: " << flight.arrivalTime << endl;
+    cout << "Aircraft: " << flight.aircraftType << endl;
+    cout << "Ticket Fare: Rs. " << flight.fare << endl;
+    cout << "Available Seats: ";
+    cout << countAvailableSeats(flight) << endl;
+
+    printBannerLine('-', 50);
+}
+
+void displayAllFlights(Flight flights[], int flightCount) {
+    if (flightCount == 0) {
+        cout << "No flights available.\n";
+        return;
+    }
+
+    printBannerLine('=', 100);
+
+    cout << left
+         << setw(12) << "Flight"
+         << setw(16) << "Origin"
+         << setw(16) << "Destination"
+         << setw(12) << "Departure"
+         << setw(12) << "Arrival"
+         << setw(12) << "Fare"
+         << setw(10) << "Seats"
+         << endl;
+
+    printBannerLine('-', 100);
+
+    for (int i = 0; i < flightCount; i++) {
+        cout << left
+             << setw(12) << flights[i].flightNo
+             << setw(16) << flights[i].origin
+             << setw(16) << flights[i].destination
+             << setw(12) << flights[i].departureTime
+             << setw(12) << flights[i].arrivalTime
+             << setw(12) << flights[i].fare
+             << setw(10) << countAvailableSeats(flights[i])
+             << endl;
+    }
+
+    printBannerLine('=', 100);
+}
+
 void displayAllBookings(Booking bookings[], int bookingCount) {
     cout << "\nALL BOOKING RECORDS\n";
 
@@ -737,7 +686,6 @@ void displayAllBookings(Booking bookings[], int bookingCount) {
     printBannerLine('=', 90);
 }
 
-// [Member 3] generateReport()
 void generateReport(
     Flight flights[],
     int flightCount,
@@ -792,7 +740,6 @@ void generateReport(
     }
 }
 
-// [Member 3] adminMenu()
 void adminMenu(
     Flight flights[],
     int &flightCount,
@@ -921,7 +868,6 @@ void adminMenu(
     } while (choice != 7);
 }
 
-// [Member 3] main()
 int main() {
     Flight flights[MAX_FLIGHTS];
     Booking bookings[MAX_BOOKINGS];
